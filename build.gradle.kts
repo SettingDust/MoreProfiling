@@ -44,6 +44,49 @@ cloche {
 
     val modProject = project
     common {}
+    val shared = common("shared") {}
+    val fabricApi = common("fabric:shared") { dependsOn(shared) }
+    val forgeApi = common("forge:shared") { dependsOn(shared) }
+    val neoForgeApi = common("neoforge:shared") { dependsOn(shared) }
+    val distField = common("neoforge:dist-field") { dependsOn(neoForgeApi) }
+    val distGetter = common("neoforge:dist-getter") { dependsOn(neoForgeApi) }
+
+    fun feature(name: String) = common("minecraft:$name") { dependsOn(shared) }
+    val neoAdapters = variantsOf("1.21" to distField, "26.1" to distGetter)
+    val resourceIds = variantsOf(
+        "1.20.1" to common("minecraft:resource-location") {
+            dependsOn(shared)
+            mixins.from(file("src/minecraft/resource-location/more-profiling.mixins.json"))
+        },
+        "26.1" to common("minecraft:identifier") {
+            dependsOn(shared)
+            mixins.from(file("src/minecraft/identifier/more-profiling.mixins.json"))
+        },
+    )
+    val overlays = variantsOf("1.20.1" to feature("overlay-client"), "26.2" to feature("overlay-gui"))
+    val reloadHooks = variantsOf("1.20.1" to feature("reload-constructor"), "26.1" to feature("reload-tasks"))
+    val reloadReports = variantsOf("1.20.1" to feature("reload-profile-tree"), "26.1" to feature("reload-stage-times"))
+    val models = variantsOf("1.20.1" to feature("model-bakery"), "26.1" to feature("model-manager"))
+    val sounds = variantsOf("1.20.1" to feature("sound-location"), "26.1" to feature("sound-identifier"))
+    val density = variantsOf(
+        "1.20.1" to feature("density-map-all-location"),
+        "26.1" to feature("density-map-all-identifier"),
+        "26.2" to feature("density-map-children"),
+        "26.3" to feature("density-rewrite-children"),
+    )
+    val textures = variantsOf(
+        "1.20.1" to feature("texture-load"),
+        "26.1" to feature("texture-register"),
+        "26.4" to feature("texture-entry"),
+    )
+    val structures = variantsOf(
+        "1.20.1" to feature("structure-weighted-entry"),
+        "26.1" to feature("structure-generator"),
+        "26.4" to feature("structure-set"),
+    )
+    val minecraftSources = resourceIds + overlays + reloadHooks + reloadReports + models + sounds +
+        density + textures + structures
+
     val versions = mapOf(
         "1.20.1" to "47.4.29",
         "1.21" to "21.0.76-beta",
@@ -57,7 +100,6 @@ cloche {
         val legacy = mc == "1.20.1"
         val modern = mc.startsWith("26.")
         val release = if (modern) 25 else if (legacy) 17 else 21
-        val family = if (modern) "26" else "classic"
         val series = mc.split('.').take(2).joinToString(".")
 
         fun MinecraftTarget.configureMod() {
@@ -74,20 +116,7 @@ cloche {
                     }
                 }
             } else minecraftDefaults(modProject)
-            sourceSet.java.srcDirs("src/shared/java", "src/$family/java")
-            val oldOverlay = !modern || series == "26.1"
-            sourceSet.java.srcDir(if (oldOverlay) "src/through26.1/java" else "src/from26.2/java")
-            if (modern) {
-                val density = if (series == "26.4") "26.3" else series
-                val texturesAndStructures = if (series == "26.4") "26.4" else "26.1-26.3"
-                sourceSet.java.srcDirs("src/$density/java", "src/$texturesAndStructures/java")
-            } else {
-                sourceSet.java.srcDir(if (legacy) "src/1.20.1/java" else "src/1.21/java")
-            }
-            sourceSet.kotlin.srcDirs("src/shared/kotlin", "src/$family/kotlin")
-            sourceSet.resources.srcDir("src/shared/resources")
-            val mixinFolder = if (modern) "26" else "shared"
-            mixins.from(file("src/$mixinFolder/more-profiling.mixins.json"))
+            dependsOn(*minecraftSources.forVersion(mc).toTypedArray())
             tasks.named<JavaCompile>(sourceSet.compileJavaTaskName) { options.release.set(release) }
             tasks.named<KotlinJvmCompile>(sourceSet.getCompileTaskName("kotlin")) {
                 compilerOptions.jvmTarget.set(JvmTarget.fromTarget(release.toString()))
@@ -106,7 +135,7 @@ cloche {
             includedClient()
             configureMod()
             languageSupport(modProject)
-            sourceSet.java.srcDir("src/fabric/java")
+            dependsOn(fabricApi)
             metadata {
                 withJson { withContents { put("id", "more-profiling") } }
                 entrypoint("preLaunch", "settingdust.moreprofiling.FabricEntrypoint")
@@ -130,8 +159,7 @@ cloche {
                 loaderVersion(if (legacy) "47" else if (modern) "11" else "4")
                 require("kotlinforforge", runtime.substringAfterLast(':'))
             }
-            sourceSet.java.srcDir("src/$loaderName/java")
-            if (!legacy) sourceSet.java.srcDir(if (modern) "src/neoforge26/java" else "src/neoforgeClassic/java")
+            if (legacy) dependsOn(forgeApi) else dependsOn(*neoAdapters.forVersion(mc).toTypedArray())
         }
         if (legacy) forge("forge:$mc") {
             configureFml()

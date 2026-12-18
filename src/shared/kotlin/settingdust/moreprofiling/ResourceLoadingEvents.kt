@@ -28,18 +28,18 @@ data class ResourceManagerReadResourceEvent(
 ) : Event() {
     class ProfilingStream(
         val wrapped: InputStream,
-        val id: ResourceId,
+        val id: String,
         val packName: String,
         val onFinish: () -> Unit
     ) : FilterInputStream(wrapped) {
         companion object {
             fun wrap(
                 stream: IoSupplier<InputStream>,
-                id: ResourceId,
+                id: String,
                 packName: String
             ): IoSupplier<InputStream> {
                 return IoSupplier {
-                    val event = ResourceManagerReadResourceEvent(packName, id.toString())
+                    val event = ResourceManagerReadResourceEvent(packName, id)
                     event.begin()
                     ProfilingStream(stream.get(), id, packName) {
                         event.commit()

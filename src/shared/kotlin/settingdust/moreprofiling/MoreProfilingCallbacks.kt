@@ -82,6 +82,8 @@ fun finishLaunchProfiling() {
 val RESOURCE_PROFILING_DIRECTORY =
     (MetricsPersister.PROFILING_RESULTS_DIR / "resources").also { it.createDirectories() }
 
+internal expect fun State.writeProfiles(path: Path)
+
 fun dumpResourceProfiling(summaries: List<State>) {
     if (!MoreProfilingConfig.common.dumpDebugReloaderResult) return
     val timestamp =
