@@ -1,12 +1,41 @@
-Feel free to open ticket on GitHub for new events
+# MoreProfiling
 
-Recommended to use with
+MoreProfiling records additional Minecraft events with Java Flight Recorder (JFR).
+Feel free to open a GitHub issue to request new events.
+
+## Installation
+
+Choose one JAR matching your Minecraft version and loader. Install it alongside the required Kotlin runtime on the client or server you want to profile.
+
+| Minecraft | Java | Fabric | Forge | NeoForge |
+| --- | --- | --- | --- | --- |
+| 1.20.1 | 17 | Yes | Yes | — |
+| 1.21 | 21 | Yes | — | Yes |
+| 1.21.1 | 21 | Yes | — | Yes |
+| 26.1.x | 25 | Yes | — | Yes |
+| 26.2.x | 25 | Yes | — | Yes |
+| 26.3.x | 25 | Yes | — | Yes |
+| 26.4.x | 25 | Yes | — | Yes |
+
+- Fabric requires [Fabric Language Kotlin](https://modrinth.com/mod/fabric-language-kotlin). MoreProfiling does not require Fabric API.
+- Forge 1.20.1 and NeoForge 1.21 / 1.21.1 require [Kotlin for Forge](https://modrinth.com/mod/kotlin-for-forge).
+- NeoForge 26.x requires [Kotlin for Forge](https://modrinth.com/mod/kotlin-for-forge) 6.6.0 or later.
+
+Use the 26.1.2 build for all 26.1.x releases. Each later 26.x build covers only its own minor series. On 26.x, reload reports contain counts and elapsed nanoseconds for each phase. Minecraft no longer supplies the detailed profiling trees. CIT Resewn integration is limited to the older Fabric builds.
+
+## Building
+
+Run `./gradlew build` with JDK 25 and Java 17 and 21 toolchains available. The fourteen release JARs follow the pattern `build/libs/MoreProfiling-<version>-<loader>-<minecraft>.jar`.
+
+## Related mods
+
+Recommended companions
 
 - https://modrinth.com/mod/worldgen-profiling that added events for feature and surface
 - https://modrinth.com/mod/packs-entries-blocker to disable unused pack entries
 - https://modrinth.com/mod/registry-blocker to disable the registries' entries like entities that are lagging.
 
-## Feature
+## Features
 
 <details>
 <summary>Option for profiling launch with JFR profiler bundled with Minecraft and Java. Need to enable in config file. Disabled

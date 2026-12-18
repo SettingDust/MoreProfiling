@@ -1,0 +1,32 @@
+{
+    "required": true,
+    "minVersion": "0.8",
+    "package": "settingdust.moreprofiling.mixin",
+    "compatibilityLevel": "JAVA_17",
+    "plugin": "settingdust.moreprofiling.mixin.MoreProfilingMixinConfig",
+    "mixins": [
+        "JfrProfilerMixin",
+        "dumpreloaderdebugresult.ProfiledResourceReloadMixin",
+        "dumpreloaderdebugresult.ProfiledResourceReloadSummaryAccessor",
+        "enabledebugreloader.SimpleResourceReloadMixin",
+        "redirectprofilertojfr.ProfilerSystemMixin",
+        "resourceloadevents.findresources.NamespaceResourceManagerMixin",
+        "resourceloadevents.readresource.NamespaceResourceManagerMixin",
+        "resourceloadprofiling.SimpleResourceReloadMixin",
+        "suppressprofilerinfologging.JfrListenerMixin",
+        "worldgenevents.densityfunction.DensityFunctionTypes$RegistryEntryHolderMixin",
+        "worldgenevents.structure.ChunkGeneratorMixin",
+        "worldloadprofiling.MinecraftServerMixin",
+        "lifecycle.ServerMixin"
+    ],
+    "client": [
+        "client.resourceloadevents.languagemanager.LanguageManagerMixin",
+        "client.resourceloadevents.modelloader.ModelLoaderMixin",
+        "client.resourceloadevents.soundmanager.SoundManagerMixin",
+        "client.resourceloadevents.texturemanager.TextureManagerMixin",
+        "client.lifecycle.ClientMixin",
+        "client.resourceloadevents.fontmanager.FontManagerMixin",
+        "client.resourceloadevents.citresewn.PackParserMixin",
+        "client.resourceloadevents.citresewn.PropertyGroupAccessor"
+    ]
+}
