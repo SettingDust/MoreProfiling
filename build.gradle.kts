@@ -53,7 +53,7 @@ cloche {
 
     fun feature(name: String) = common("minecraft:$name") { dependsOn(shared) }
     val neoAdapters = variantsOf("1.21" to distField, "26.1" to distGetter)
-    val resourceIds = variantsOf(
+    val minecraftApi = variantsOf(
         "1.20.1" to common("minecraft:resource-location") {
             dependsOn(shared)
             mixins.from(file("src/minecraft/resource-location/more-profiling.mixins.json"))
@@ -64,28 +64,22 @@ cloche {
         },
     )
     val overlays = variantsOf("1.20.1" to feature("overlay-client"), "26.2" to feature("overlay-gui"))
-    val reloadHooks = variantsOf("1.20.1" to feature("reload-constructor"), "26.1" to feature("reload-tasks"))
-    val reloadReports = variantsOf("1.20.1" to feature("reload-profile-tree"), "26.1" to feature("reload-stage-times"))
-    val models = variantsOf("1.20.1" to feature("model-bakery"), "26.1" to feature("model-manager"))
-    val sounds = variantsOf("1.20.1" to feature("sound-location"), "26.1" to feature("sound-identifier"))
     val density = variantsOf(
         "1.20.1" to feature("density-map-all-location"),
         "26.1" to feature("density-map-all-identifier"),
         "26.2" to feature("density-map-children"),
         "26.3" to feature("density-rewrite-children"),
     )
+    // The ResourceLocation baseline already provides texture and structure hooks.
     val textures = variantsOf(
-        "1.20.1" to feature("texture-load"),
         "26.1" to feature("texture-register"),
         "26.4" to feature("texture-entry"),
     )
     val structures = variantsOf(
-        "1.20.1" to feature("structure-weighted-entry"),
         "26.1" to feature("structure-generator"),
         "26.4" to feature("structure-set"),
     )
-    val minecraftSources = resourceIds + overlays + reloadHooks + reloadReports + models + sounds +
-        density + textures + structures
+    val minecraftSources = minecraftApi + overlays + density + textures + structures
 
     val versions = mapOf(
         "1.20.1" to "47.4.29",
