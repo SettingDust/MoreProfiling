@@ -26,8 +26,6 @@
         "client.resourceloadevents.soundmanager.SoundManagerMixin",
         "client.resourceloadevents.texturemanager.TextureManagerMixin",
         "client.lifecycle.ClientMixin",
-        "client.resourceloadevents.fontmanager.FontManagerMixin",
-        "client.resourceloadevents.citresewn.PackParserMixin",
-        "client.resourceloadevents.citresewn.PropertyGroupAccessor"
+        "client.resourceloadevents.fontmanager.FontManagerMixin"
     ]
 }

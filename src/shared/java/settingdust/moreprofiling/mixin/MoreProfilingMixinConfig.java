@@ -4,7 +4,6 @@ import org.objectweb.asm.tree.ClassNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 import settingdust.moreprofiling.MoreProfilingConfig;
-import settingdust.moreprofiling.Platform;
 
 import java.util.List;
 import java.util.Set;
@@ -35,8 +34,6 @@ public class MoreProfilingMixinConfig implements IMixinConfigPlugin {
                 return resourceLoadConfig.getSoundManager();
             if (mixinClassName.startsWith("settingdust.moreprofiling.mixin.client.resourceloadevents.fontmanager"))
                 return resourceLoadConfig.getFontManager();
-            if (mixinClassName.startsWith("settingdust.moreprofiling.mixin.client.resourceloadevents.citresewn"))
-                return resourceLoadConfig.getCitResewn() && Platform.hasCitResewn();
             if (mixinClassName.startsWith("settingdust.moreprofiling.mixin.resourceloadevents.findresources"))
                 return resourceLoadConfig.getFindResources();
             if (mixinClassName.startsWith("settingdust.moreprofiling.mixin.resourceloadevents.readresource"))

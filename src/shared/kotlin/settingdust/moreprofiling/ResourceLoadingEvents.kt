@@ -14,7 +14,6 @@ fun MutableList<Class<out Event>>.registerResourceLoadingEvents() {
     add(SoundManagerRegisterEvent::class.java)
     add(FontManagerLoadEvent::class.java)
     add(ModelLoadEvent::class.java)
-    add(CitLoadEvent::class.java)
     add(FindResourcesEvent::class.java)
     add(FindAllResourcesEvent::class.java)
 }
@@ -79,14 +78,6 @@ data class FontManagerLoadEvent(@JvmField @Label("Identifier") val id: String) :
 @Label("Load")
 @Category("Minecraft", "Resources", "Model")
 data class ModelLoadEvent(@JvmField @Label("Identifier") val id: String) : Event()
-
-@Name("settingdust.moreprofiling.CitLoadEvent")
-@Label("Load CIT")
-@Category("Minecraft", "Resources", "Model")
-data class CitLoadEvent(
-    @JvmField @Label("Identifier") val id: String,
-    @JvmField @Label("Pack") val pack: String
-) : Event()
 
 @Name("settingdust.moreprofiling.FindResourcesEvent")
 @Label("Find Resources")

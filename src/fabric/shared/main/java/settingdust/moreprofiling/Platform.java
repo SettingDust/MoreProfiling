@@ -15,8 +15,4 @@ public final class Platform {
     public static boolean isClient() {
         return FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT;
     }
-
-    public static boolean hasCitResewn() {
-        return FabricLoader.getInstance().isModLoaded("citresewn");
-    }
 }

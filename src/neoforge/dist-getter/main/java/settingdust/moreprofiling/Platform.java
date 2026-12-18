@@ -15,8 +15,4 @@ public final class Platform {
     public static boolean isClient() {
         return FMLEnvironment.getDist().isClient();
     }
-
-    public static boolean hasCitResewn() {
-        return false;
-    }
 }

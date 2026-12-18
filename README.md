@@ -21,7 +21,7 @@ Choose one JAR matching your Minecraft version and loader. Install it alongside 
 - Forge 1.20.1 and NeoForge 1.21 / 1.21.1 require [Kotlin for Forge](https://modrinth.com/mod/kotlin-for-forge).
 - NeoForge 26.x requires [Kotlin for Forge](https://modrinth.com/mod/kotlin-for-forge) 6.6.0 or later.
 
-Use the 26.1.2 build for all 26.1.x releases. Each later 26.x build covers only its own minor series. On 26.x, reload reports contain counts and elapsed nanoseconds for each phase. Minecraft no longer supplies the detailed profiling trees. CIT Resewn integration is limited to the older Fabric builds.
+Use the 26.1.2 build for all 26.1.x releases. Each later 26.x build covers only its own minor series. On 26.x, reload reports contain counts and elapsed nanoseconds for each phase. Minecraft no longer supplies the detailed profiling trees.
 
 ## Building
 
@@ -136,9 +136,6 @@ Recommended companions
 <details>
 <summary>Option adding resource reload profiling events</summary>
 
-CIT Resewn events supported
-
 ![img_3.png](https://github.com/SettingDust/MoreProfiling/blob/main/img_3.png?raw=true)
-![img_4.png](https://github.com/SettingDust/MoreProfiling/blob/main/img_4.png?raw=true)
 
 </details>
