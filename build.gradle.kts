@@ -1,5 +1,7 @@
 import cloche.standard.*
 import earth.terrarium.cloche.api.target.*
+import moreprofiling.PlatformVersions
+import moreprofiling.supportedGames
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
 
@@ -51,66 +53,43 @@ cloche {
     val distField = common("neoforge:dist-field") { dependsOn(neoForgeApi) }
     val distGetter = common("neoforge:dist-getter") { dependsOn(neoForgeApi) }
 
-    fun feature(name: String) = common("minecraft:$name") { dependsOn(shared) }
     val neoAdapters = variantsOf("1.21" to distField, "26.1" to distGetter)
-    val minecraftApi = variantsOf(
-        "1.20.1" to common("minecraft:resource-location") {
-            dependsOn(shared)
-            mixins.from(file("src/minecraft/resource-location/more-profiling.mixins.json"))
-        },
-        "26.1" to common("minecraft:identifier") {
-            dependsOn(shared)
-            mixins.from(file("src/minecraft/identifier/more-profiling.mixins.json"))
-        },
-    )
-    val overlays = variantsOf("1.20.1" to feature("overlay-client"), "26.2" to feature("overlay-gui"))
-    val density = variantsOf(
-        "1.20.1" to feature("density-map-all-location"),
-        "26.1" to feature("density-map-all-identifier"),
-        "26.2" to feature("density-map-children"),
-        "26.3" to feature("density-rewrite-children"),
-    )
-    // The ResourceLocation baseline already provides texture and structure hooks.
-    val textures = variantsOf(
-        "26.1" to feature("texture-register"),
-        "26.4" to feature("texture-entry"),
-    )
-    val structures = variantsOf(
-        "26.1" to feature("structure-generator"),
-        "26.4" to feature("structure-set"),
-    )
-    val minecraftSources = minecraftApi + overlays + density + textures + structures
 
-    val versions = mapOf(
-        "1.20.1" to "47.4.29",
-        "1.21" to "21.0.76-beta",
-        "1.21.1" to "21.1.228",
-        "26.1.2" to "26.1.2.130",
-        "26.2" to "26.2.0.95",
-        "26.3" to "26.3.0.119",
-        "26.4" to "26.4.0.33-beta",
-    )
-    for ((mc, fmlVersion) in versions) {
-        val legacy = mc == "1.20.1"
-        val modern = mc.startsWith("26.")
-        val release = if (modern) 25 else if (legacy) 17 else 21
-        val series = mc.split('.').take(2).joinToString(".")
+    fun feature(name: String, vararg starts: String) = variantsOf(*starts.map { start ->
+        start to common("minecraft:$start:$name") {
+            dependsOn(shared)
+            if (name == "api") mixins.from(file("src/minecraft/$start/api/more-profiling.mixins.json"))
+        }
+    }.toTypedArray())
+
+    // The 1.20.1 API already provides the original texture and structure hooks.
+    val minecraftSources = feature("api", "1.20.1", "26.1") +
+        feature("overlay", "1.20.1", "26.2") +
+        feature("density", "1.20.1", "26.1", "26.2", "26.3") +
+        feature("texture", "26.1", "26.4") +
+        feature("structure", "26.1", "26.4")
+
+    for (game in supportedGames) {
+        val (mc, fmlVersion, platform) = game
+        val forge = platform == PlatformVersions.FORGE_47
+        val release = platform.javaRelease
+        val sources = minecraftSources.forVersion(mc).toTypedArray()
 
         fun MinecraftTarget.configureMod() {
             minecraftVersion.set(mc)
             mixinPreapplication.set(false)
             mappings { official() }
-            if (modern) {
+            if (game.series != null) {
                 metadata.dependency {
                     modId.set("minecraft")
                     version {
-                        start.set(series)
-                        end.set("26.${series.substringAfter('.').toInt() + 1}")
+                        start.set(game.series)
+                        end.set(game.nextSeries)
                         endExclusive.set(true)
                     }
                 }
             } else minecraftDefaults(modProject)
-            dependsOn(*minecraftSources.forVersion(mc).toTypedArray())
+            dependsOn(*sources)
             tasks.named<JavaCompile>(sourceSet.compileJavaTaskName) { options.release.set(release) }
             tasks.named<KotlinJvmCompile>(sourceSet.getCompileTaskName("kotlin")) {
                 compilerOptions.jvmTarget.set(JvmTarget.fromTarget(release.toString()))
@@ -125,7 +104,7 @@ cloche {
         }
 
         fabric("fabric:$mc") {
-            loaderVersion.set(if (modern) "0.20.1" else "0.19.2")
+            loaderVersion.set(platform.fabricLoader)
             includedClient()
             configureMod()
             languageSupport(modProject)
@@ -141,21 +120,17 @@ cloche {
         fun ForgeLikeTarget.configureFml() {
             loaderVersion.set(fmlVersion)
             configureMod()
-            val runtime = when {
-                modern -> "thedarkcolour:kotlinforforge-neoforge:6.6.0"
-                legacy -> "thedarkcolour:kotlinforforge:4.11.0"
-                else -> "thedarkcolour:kotlinforforge-neoforge:5.4.0"
-            }
-            if (!modern) mixinExtras(modProject, "0.5.4")
+            val runtime = platform.kotlinForForge
+            if (platform != PlatformVersions.NEOFORGE_26) mixinExtras(modProject, "0.5.4")
             languageSupport(modProject, runtime)
             metadata {
                 modLoader.set("javafml")
-                loaderVersion(if (legacy) "47" else if (modern) "11" else "4")
+                loaderVersion(platform.javaFml)
                 require("kotlinforforge", runtime.substringAfterLast(':'))
             }
-            if (legacy) dependsOn(forgeApi) else dependsOn(*neoAdapters.forVersion(mc).toTypedArray())
+            if (forge) dependsOn(forgeApi) else dependsOn(*neoAdapters.forVersion(mc).toTypedArray())
         }
-        if (legacy) forge("forge:$mc") {
+        if (forge) forge("forge:$mc") {
             configureFml()
         } else neoforge("neoforge:$mc") { configureFml() }
     }
