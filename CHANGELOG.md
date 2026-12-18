@@ -1,4 +1,18 @@
 
+## [0.16.0] - 2026-12-18
+### :sparkles: New Features
+- [`f95a516`](https://github.com/SettingDust/MoreProfiling/commit/f95a5160a2b5f1e276f521b6f6005177f153ef09) - support 14 Minecraft targets with Cloche *(commit by [@SettingDust](https://github.com/SettingDust))*
+
+### :bug: Bug Fixes
+- [`4b2f0c9`](https://github.com/SettingDust/MoreProfiling/commit/4b2f0c9b692eb56dd63df459edaed2bed9806ea3) - close only the JFR session each load starts *(commit by [@SettingDust](https://github.com/SettingDust))*
+- [`c4f6224`](https://github.com/SettingDust/MoreProfiling/commit/c4f62247e774343ddb670da3d2f3affbc108b4e2) - support Forge reloads and avoid JFR collisions *(commit by [@SettingDust](https://github.com/SettingDust))*
+
+### :recycle: Refactors
+- [`556fe53`](https://github.com/SettingDust/MoreProfiling/commit/556fe53a9870a5d464ebcd3805d392de2c4c0a41) - organize source sets by feature *(commit by [@SettingDust](https://github.com/SettingDust))*
+- [`fc93bcb`](https://github.com/SettingDust/MoreProfiling/commit/fc93bcbacb34f95dffec2d17f0314027524566ed) - remove CIT Resewn integration *(commit by [@SettingDust](https://github.com/SettingDust))*
+- [`a8ad379`](https://github.com/SettingDust/MoreProfiling/commit/a8ad379f4e91fb8aed7dc1cf216d8918bfbda916) - group source sets by API baseline *(commit by [@SettingDust](https://github.com/SettingDust))*
+
+
 ## [0.15.0] - 2024-11-07
 ### :sparkles: New Features
 - [`ce134c8`](https://github.com/SettingDust/MoreProfiling/commit/ce134c8ac04019dd108c0d8422636eba9713b92b) - add event for reading resource *(commit by [@SettingDust](https://github.com/SettingDust))*
@@ -169,3 +183,4 @@
 [0.14.7]: https://github.com/SettingDust/MoreProfiling/compare/0.14.6...0.14.7
 [0.14.8]: https://github.com/SettingDust/MoreProfiling/compare/0.14.7...0.14.8
 [0.15.0]: https://github.com/SettingDust/MoreProfiling/compare/0.14.8...0.15.0
+[0.16.0]: https://github.com/SettingDust/MoreProfiling/compare/0.15.0...0.16.0
