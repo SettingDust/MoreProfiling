@@ -1,5 +1,7 @@
 package settingdust.moreprofiling
 
+import java.nio.file.Files
+import java.nio.file.Path
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -23,6 +25,16 @@ internal enum class ProfilingPhase(val label: String) {
 
 class ProfilingSession private constructor(internal val phase: ProfilingPhase) : AutoCloseable {
     companion object {
+        // JfrProfiler chooses its destination synchronously, before start returns ownership.
+        private val startingPhase = ThreadLocal<ProfilingPhase>()
+
+        @JvmStatic
+        fun recordingDestination(original: Path): Path {
+            val phase = startingPhase.get() ?: return original
+            val prefix = "${original.fileName.toString().removeSuffix(".jfr")}-${phase.name.lowercase()}-"
+            return Files.createTempFile(original.parent, prefix, ".jfr")
+        }
+
         @Volatile
         internal var active: ProfilingSession? = null
             private set
@@ -31,11 +43,14 @@ class ProfilingSession private constructor(internal val phase: ProfilingPhase) :
         internal fun start(phase: ProfilingPhase): ProfilingSession? {
             val profiler = JvmProfiler.INSTANCE
             if (active != null || profiler.isRunning) return null
+            startingPhase.set(phase)
             try {
                 if (!profiler.start(environment())) return null
             } catch (error: Exception) {
                 MoreProfiling.LOGGER.warn("Failed to start ${phase.label} profiling", error)
                 return null
+            } finally {
+                startingPhase.remove()
             }
             return ProfilingSession(phase).also { active = it }
         }
