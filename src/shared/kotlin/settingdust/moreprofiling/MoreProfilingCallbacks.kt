@@ -17,14 +17,51 @@ fun MutableList<Class<out Event>>.registerEvents() {
     registerWorldGenEvents()
 }
 
-var launchProfiling = false
+internal enum class ProfilingPhase(val label: String) {
+    LAUNCH("Launch"), WORLD("World loading"), RESOURCE("Resource loading")
+}
+
+class ProfilingSession private constructor(internal val phase: ProfilingPhase) : AutoCloseable {
+    companion object {
+        @Volatile
+        internal var active: ProfilingSession? = null
+            private set
+
+        @Synchronized
+        internal fun start(phase: ProfilingPhase): ProfilingSession? {
+            val profiler = JvmProfiler.INSTANCE
+            if (active != null || profiler.isRunning) return null
+            try {
+                if (!profiler.start(environment())) return null
+            } catch (error: Exception) {
+                MoreProfiling.LOGGER.warn("Failed to start ${phase.label} profiling", error)
+                return null
+            }
+            return ProfilingSession(phase).also { active = it }
+        }
+    }
+
+    override fun close() {
+        synchronized(Companion) {
+            if (active !== this) return
+            try {
+                val profiler = JvmProfiler.INSTANCE
+                if (!profiler.isRunning) return
+                val path = profiler.stop()
+                MoreProfiling.LOGGER.info("${phase.label} profiling finished. Exported to $path")
+            } catch (error: Exception) {
+                MoreProfiling.LOGGER.warn("Failed to stop ${phase.label} profiling", error)
+            } finally {
+                active = null
+            }
+        }
+    }
+}
+
+val launchProfiling get() = ProfilingSession.active?.phase == ProfilingPhase.LAUNCH
 
 fun finishLaunchProfiling() {
-    if (MoreProfilingConfig.common.launchProfiling && launchProfiling) {
-        val path = JvmProfiler.INSTANCE.stop()
-        MoreProfiling.LOGGER.info("Launch profiling finished. Exported to $path")
-        launchProfiling = false
-    }
+    ProfilingSession.active?.takeIf { it.phase == ProfilingPhase.LAUNCH }?.close()
 }
 
 val RESOURCE_PROFILING_DIRECTORY =
@@ -40,36 +77,8 @@ fun dumpResourceProfiling(summaries: List<State>) {
     for (summary in summaries) summary.writeProfiles(path)
 }
 
-var worldLoadProfiling = false
+fun startWorldLoading(): ProfilingSession? =
+    if (MoreProfilingConfig.common.worldLoadProfiling) ProfilingSession.start(ProfilingPhase.WORLD) else null
 
-fun startWorldLoading() {
-    if (MoreProfilingConfig.common.worldLoadProfiling && !JvmProfiler.INSTANCE.isRunning) {
-        worldLoadProfiling = true
-        JvmProfiler.INSTANCE.start(environment())
-    }
-}
-
-fun finishWorldLoading() {
-    if (MoreProfilingConfig.common.worldLoadProfiling && worldLoadProfiling) {
-        val path = JvmProfiler.INSTANCE.stop()
-        MoreProfiling.LOGGER.info("World loading profiling finished. Exported to $path")
-        worldLoadProfiling = false
-    }
-}
-
-var resourceLoadProfiling = false
-
-fun startResourceLoading() {
-    if (MoreProfilingConfig.common.resourceLoadProfiling && !JvmProfiler.INSTANCE.isRunning) {
-        resourceLoadProfiling = true
-        JvmProfiler.INSTANCE.start(environment())
-    }
-}
-
-fun finishResourceLoading() {
-    if (MoreProfilingConfig.common.resourceLoadProfiling && resourceLoadProfiling) {
-        val path = JvmProfiler.INSTANCE.stop()
-        MoreProfiling.LOGGER.info("Resource loading profiling finished. Exported to $path")
-        resourceLoadProfiling = false
-    }
-}
+fun startResourceLoading(): ProfilingSession? =
+    if (MoreProfilingConfig.common.resourceLoadProfiling) ProfilingSession.start(ProfilingPhase.RESOURCE) else null

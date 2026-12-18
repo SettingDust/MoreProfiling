@@ -2,7 +2,6 @@ package settingdust.moreprofiling
 
 import net.minecraft.SharedConstants
 import net.minecraft.util.profiling.jfr.Environment
-import net.minecraft.util.profiling.jfr.JvmProfiler
 import org.apache.logging.log4j.LogManager
 
 object MoreProfiling {
@@ -15,9 +14,9 @@ fun environment() = if (Platform.isClient()) Environment.CLIENT else Environment
 fun startLaunchProfiling() {
     if (!MoreProfilingConfig.common.launchProfiling) return
     SharedConstants.tryDetectVersion()
-    launchProfiling = JvmProfiler.INSTANCE.start(environment())
+    ProfilingSession.start(ProfilingPhase.LAUNCH)
 }
 
 fun stopProfiling() {
-    if (JvmProfiler.INSTANCE.isRunning) JvmProfiler.INSTANCE.stop()
+    ProfilingSession.active?.close()
 }
