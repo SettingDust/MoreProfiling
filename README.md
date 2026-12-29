@@ -37,9 +37,10 @@ Recommended companions
 
 ## Features
 
+You can change these settings in `more-profiling.json` in your Minecraft config directory.
+
 <details>
-<summary>Option for profiling launch with JFR profiler bundled with Minecraft and Java. Need to enable in config file. Disabled
-  by default.</summary>
+<summary>Record Minecraft startup with JFR (off by default) — <code>launchProfiling</code></summary>
 
 ```
     [09:41:51] [main/INFO] (FabricLoader/MixinExtras|Service) Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.3.5).
@@ -59,7 +60,7 @@ Recommended companions
 </details>
 
 <details>
-<summary>Option for enable debug reloader for profiling data packs/resource packs' loading. **Not JFR**.</summary>
+<summary>Log how long each data pack or resource pack reload step takes, independently of JFR — <code>enableDebugReloader</code></summary>
 
 ```
 [09:42:09] [Render thread/INFO] (Minecraft) LanguageManager [net.minecraft.client.resource.language.LanguageManager] took approximately 65 ms (0 ms preparing, 65 ms applying)
@@ -96,14 +97,14 @@ Recommended companions
 
 </details>
 <details>
-<summary>Option for dumping resource reload profiling. Need to enable debug reloader through the above option.</summary>
+<summary>Save reload reports to disk (requires <code>enableDebugReloader</code>) — <code>dumpDebugReloaderResult</code></summary>
 
 ![img.png](https://github.com/SettingDust/MoreProfiling/blob/main/img.png?raw=true)
 
 </details>
 
 <details>
-<summary>Option for profiling world loading.</summary>
+<summary>Record world loading with JFR — <code>worldLoadProfiling</code></summary>
 
 ```
 [09:55:34] [Server thread/INFO] (Minecraft) Starting integrated minecraft server version 1.20.1
@@ -121,20 +122,20 @@ Recommended companions
 
 </details>
 
-- Option for suppress profiler logging profiling info json.
+- `suppressProfilerInfoLogging` keeps the JSON profiling summary out of the log.
 
 <details>
-<summary>Option for redirecting Minecraft profiler to JFR event.</summary>
+<summary>Send Minecraft profiler data to JFR as events — <code>redirectProfilerToJFR</code></summary>
 
 ![img_1.png](https://github.com/SettingDust/MoreProfiling/blob/main/img_1.png?raw=true)
 ![img_2.png](https://github.com/SettingDust/MoreProfiling/blob/main/img_2.png?raw=true)
 
 </details>
 
-- Option for profiling when resource reloading
+- `resourceLoadProfiling` starts a JFR recording when resources reload.
 
 <details>
-<summary>Option adding resource reload profiling events</summary>
+<summary>Include individual resource loading events in JFR recordings — <code>resourceLoadEvents.enable</code></summary>
 
 ![img_3.png](https://github.com/SettingDust/MoreProfiling/blob/main/img_3.png?raw=true)
 
